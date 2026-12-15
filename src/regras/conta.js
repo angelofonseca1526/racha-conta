@@ -1,5 +1,5 @@
 export function paraCentavos(reais) {
-  return Math.round(Number(reais) * 100);
+  return Math.round(reais * 100);
 }
 
 export function calcularGorjeta(subtotal, percentual = 10) {
@@ -13,45 +13,51 @@ export function formatarReais(centavos) {
 export function lerValor(texto) {
   if (typeof texto !== "string") return null;
 
-  let limpo = texto.trim();
-  if (!limpo) return null;
+  let valor = texto.trim();
+  valor = valor.replace("R$", "").trim();
 
-  limpo = limpo.replace(/^R\$\s*/i, "").trim();
-  if (!limpo) return null;
-  if (limpo.includes("-")) return null;
-  if (!/^[0-9.,]+$/.test(limpo)) return null;
+  if (valor === "") return null;
 
-  let reais;
-  let centavos = 0;
+  let parteReais;
+  let parteCentavos = "00";
 
-  if (limpo.includes(",")) {
-    const partes = limpo.split(",");
+  if (valor.includes(",")) {
+    const partes = valor.split(",");
     if (partes.length !== 2) return null;
 
-    const parteInteira = partes[0].replace(/\./g, "");
-    const parteDecimal = partes[1];
-
-    if (!/^\d+$/.test(parteInteira)) return null;
-    if (!/^\d{1,2}$/.test(parteDecimal)) return null;
-
-    reais = Number(parteInteira);
-    centavos = reais * 100 + Number(parteDecimal.padEnd(2, "0"));
-  } else if (limpo.includes(".")) {
-    const partes = limpo.split(".");
+    parteReais = partes[0].split(".").join("");
+    parteCentavos = partes[1];
+  } else if (valor.includes(".")) {
+    const partes = valor.split(".");
     if (partes.length !== 2) return null;
-    if (!/^\d+$/.test(partes[0]) || !/^\d{1,2}$/.test(partes[1])) {
-      return null;
-    }
 
-    reais = Number(partes[0]);
-    centavos = reais * 100 + Number(partes[1].padEnd(2, "0"));
+    parteReais = partes[0];
+    parteCentavos = partes[1];
   } else {
-    if (!/^\d+$/.test(limpo)) return null;
-    reais = Number(limpo);
-    centavos = reais * 100;
+    parteReais = valor;
   }
 
-  return reais > 0 ? centavos : null;
+  if (parteReais.length === 0 || parteCentavos.length === 0) return null;
+  if (parteCentavos.length > 2) return null;
+
+  for (let indice = 0; indice < parteReais.length; indice += 1) {
+    const caractere = parteReais[indice];
+    if (caractere < "0" || caractere > "9") return null;
+  }
+
+  for (let indice = 0; indice < parteCentavos.length; indice += 1) {
+    const caractere = parteCentavos[indice];
+    if (caractere < "0" || caractere > "9") return null;
+  }
+
+  if (parteCentavos.length === 1) {
+    parteCentavos = parteCentavos + "0";
+  }
+
+  const centavos = Number(parteReais) * 100 + Number(parteCentavos);
+  if (centavos === 0) return null;
+
+  return centavos;
 }
 
 export function lerPessoas(texto) {
@@ -78,7 +84,13 @@ export function dividirConta(total, pessoas) {
   const partes = [];
 
   for (let indice = 0; indice < pessoas; indice += 1) {
-    partes.push(indice < sobra ? parte + 1 : parte);
+    let valorPessoa = parte;
+
+    if (indice < sobra) {
+      valorPessoa = valorPessoa + 1;
+    }
+
+    partes.push(valorPessoa);
   }
   return partes;
 }

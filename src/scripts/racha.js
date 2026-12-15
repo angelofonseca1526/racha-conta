@@ -7,22 +7,24 @@ import {
   somarItens
 } from "../regras/conta.js";
 
-const conta = JSON.parse(
-  fs.readFileSync(new URL("../data/conta.json", import.meta.url), "utf8")
-);
+const conta = JSON.parse(fs.readFileSync("./src/data/conta.json", "utf8"));
 
 const argumentoValor = process.argv[2];
 const argumentoPessoas = process.argv[3];
 
-const subtotal =
-  argumentoValor === undefined
-    ? somarItens(conta.itens)
-    : lerValor(argumentoValor);
+let subtotal;
+if (argumentoValor === undefined) {
+  subtotal = somarItens(conta.itens);
+} else {
+  subtotal = lerValor(argumentoValor);
+}
 
-const pessoas =
-  argumentoPessoas === undefined
-    ? lerPessoas(String(conta.pessoas))
-    : lerPessoas(argumentoPessoas);
+let pessoas;
+if (argumentoPessoas === undefined) {
+  pessoas = lerPessoas(String(conta.pessoas));
+} else {
+  pessoas = lerPessoas(argumentoPessoas);
+}
 
 if (subtotal === null) {
   console.log(
