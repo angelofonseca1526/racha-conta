@@ -48,8 +48,7 @@ Pessoa 4: R$ 51,56
 Na pasta raiz do projeto, inicie um servidor HTTP:
 
 ```bash
-npx serve .
-```
+O ```
 
 Abra `http://localhost:3000/web/` no navegador.
 
